@@ -1,0 +1,3 @@
+{"level":"warn","time":"2026-08-28T08:43:55.738Z","ip":"::1","ua":"curl/8.7.1","method":"POST","path":"/api/auth/login","locale":"th","hasCookie":true,"hasHeader":false,"msg":"security: csrf token mismatch"}
+{"level":"warn","time":"2026-08-28T08:43:56.276Z","ip":"::1","ua":"curl/8.7.1","method":"GET","path":"/api/admin/users","locale":"th","username":"somchai","actualRole":"user","requiredRole":"admin","msg":"security: forbidden - insufficient role"}
+{"level":"warn","time":"2026-08-28T08:43:56.353Z","ip":"::1","ua":"curl/8.7.1","method":"POST","path":"/api/auth/reset-password/set-password","locale":"th","username":"somchai","actualStep":"otp-required","allowedSteps":["password-reset"],"msg":"security: forbidden - wrong session step"}

@@ -1,0 +1,1 @@
+{"level":"info","time":"2026-08-28T08:43:56.341Z","ip":"::1","ua":"curl/8.7.1","method":"POST","path":"/api/auth/reset-password/request-otp","locale":"th","username":"somchai","otp":"[REDACTED]","channel":"console-demo","msg":"reset-password: otp issued"}
