@@ -1,2 +1,0 @@
-{"level":"error","time":"2026-08-28T08:43:56.005Z","ip":"::1","ua":"curl/8.7.1","method":"POST","path":"/api/auth/login","locale":"th","username":"somchai","failReason":"invalid-credentials","msg":"login: failed"}
-{"level":"info","time":"2026-08-28T08:43:56.256Z","ip":"::1","ua":"curl/8.7.1","method":"POST","path":"/api/auth/login","locale":"th","username":"somchai","role":"user","msg":"login: success"}
