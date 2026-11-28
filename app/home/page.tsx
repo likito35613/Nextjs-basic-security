@@ -10,6 +10,7 @@ export default function HomePage() {
 
   useEffect(() => {
     const raw = localStorage.getItem('user');
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- โค้ดเดิมที่ยังไม่ปลอดภัย Lab 4 จะลบทิ้งทั้งก้อน
     if (raw) setUser(JSON.parse(raw));
   }, []);
 
