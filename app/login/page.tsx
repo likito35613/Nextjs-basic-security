@@ -25,9 +25,9 @@ export default function LoginPage() {
       setError(data.message ?? 'เข้าสู่ระบบไม่สำเร็จ');
       return;
     }
-    // เก็บข้อมูลผู้ใช้ไว้ที่ localStorage เพื่อให้หน้าอื่นอ่านได้
-    localStorage.setItem('user', JSON.stringify(data.user));
+    // ★ เลิกใช้ localStorage แล้ว — session อยู่ใน httpOnly cookie ที่ JS อ่านไม่ได้
     router.push('/home');
+    router.refresh();
   }
 
   return (
