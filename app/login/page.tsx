@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { APP_NAME, API_SECRET_KEY } from '@/libs/config';
+import { APP_NAME } from '@/libs/appConfig';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,12 +15,9 @@ export default function LoginPage() {
     setError('');
     const res = await fetch('/api/auth/login', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        // ส่ง API key ไปกับ request เพื่อให้ backend รู้ว่ามาจากแอปเรา
-        'x-api-key': API_SECRET_KEY,
-        'x-analytics': process.env.NEXT_PUBLIC_ANALYTICS_KEY ?? '',
-      },
+      // ไม่ต้องแนบ API key จากฝั่ง client อีกต่อไป —
+      // ถ้า backend ต้องใช้คีย์เพื่อคุยกับระบบอื่น ให้ backend อ่านจาก env ของตัวเอง
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
     });
     const data = await res.json();
