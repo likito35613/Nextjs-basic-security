@@ -4,10 +4,11 @@
  * หมายเหตุเรื่องชื่อไฟล์: Next.js 16 เปลี่ยนชื่อจาก `middleware.ts` เป็น `proxy.ts`
  * (`export function proxy()` + `export const config`) — ของเดิมยังใช้ได้แต่เป็น legacy
  *
- * ไฟล์นี้ทำ 3 หน้าที่ (เดี๋ยว Lab 6 จะเพิ่มข้อที่ 4 คือแจก CSRF token):
+ * ไฟล์นี้ทำ 4 หน้าที่:
  *   1) ใส่ security headers ทุก response
  *   2) สร้าง CSP nonce ต่อ request
  *   3) เด้ง login ถ้า session ไม่ valid (JWT-first)
+ *   4) แจก CSRF token ให้ client ที่ยังไม่มี
  *
  * ★ ข้อที่ต้องจำให้ขึ้นใจ: ไฟล์นี้เป็น **ด่าน UX** (พาผู้ใช้ไปหน้าที่ถูก)
  *   ด่านความปลอดภัยจริงอยู่ที่ API (`withAuth`) เสมอ — ห้ามพึ่ง proxy.ts อย่างเดียว
@@ -95,7 +96,19 @@ export async function proxy(req: NextRequest) {
     res.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   }
 
-  // TODO (Lab 6): แจก CSRF token ตรงนี้
+  // ---------------------------------------------------------------------------
+  // 4) แจก CSRF token ถ้ายังไม่มี   [Lab 6]
+  //    httpOnly:false โดยเจตนา — client ต้องอ่านค่าไปแนบ header `x-csrf-token`
+  //    ตัวป้องกัน session จริงคือ SESSION cookie ที่ httpOnly
+  // ---------------------------------------------------------------------------
+  if (!req.cookies.get('CSRF_TOKEN')) {
+    res.cookies.set('CSRF_TOKEN', crypto.randomUUID(), {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/',
+    });
+  }
 
   return res;
 }
