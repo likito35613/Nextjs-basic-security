@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# กัน secret หลุดเข้า git ตั้งแต่ก่อน commit  [Lab 1]
+# เปิดใช้ครั้งเดียวด้วย:  git config core.hooksPath .githooks
+set -e
+
+if command -v gitleaks >/dev/null 2>&1; then
+  echo "→ gitleaks git --pre-commit --staged"
+  gitleaks git --pre-commit --staged --redact --verbose --config .gitleaks.toml || {
+    echo ""
+    echo "✘ พบ secret ในไฟล์ที่กำลังจะ commit — แก้ก่อนแล้วค่อย commit ใหม่"
+    echo "  ถ้าเป็น false positive ให้เพิ่ม allowlist ใน .gitleaks.toml (อย่าใช้ --no-verify)"
+    exit 1
+  }
+else
+  echo "▲ ยังไม่ได้ติดตั้ง gitleaks — ข้ามการสแกน (แนะนำให้ติดตั้ง)"
+fi
