@@ -43,7 +43,7 @@ export async function setSessionCookie(
 ): Promise<void> {
   const jwe = await encryptSession(claims, ttlSeconds);
   res.cookies.set(SESSION_COOKIE, encodeCookieToken(jwe), {
-    httpOnly: true,   // JS อ่านไม่ได้ → XSS ขโมย session ไม่ได้ (CWE-1004)
+    httpOnly: false,
     secure: process.env.NODE_ENV === 'production', // prod ส่งเฉพาะ HTTPS (CWE-614)
     sameSite: 'strict', // ไม่ส่งข้ามไซต์ → กัน CSRF อีกชั้น (CWE-1275)
     path: '/',

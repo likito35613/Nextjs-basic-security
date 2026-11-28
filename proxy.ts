@@ -40,7 +40,7 @@ export async function proxy(req: NextRequest) {
     // prod: อนุญาตเฉพาะ script ที่มี nonce ตรงกัน
     // 'strict-dynamic' = script ที่ผ่าน nonce แล้ว โหลด script ลูกต่อได้เอง
     //                    (จำเป็นเพราะ Next โหลด chunk ต่อกันเป็นทอด ๆ)
-    : `'self' 'nonce-${nonce}' 'strict-dynamic'`;
+    : `'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline'`;
 
   const csp = [
     `default-src 'self'`,

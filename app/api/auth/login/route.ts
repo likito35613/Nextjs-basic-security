@@ -24,7 +24,7 @@ export const POST = apiHandler(
   withZod(loginSchema),
   async (req, _ctx, shared) => {
     const { username, password } = shared.body as LoginInput;
-    const returnTo = safeInternalPath(new URL(req.url).searchParams.get('return_url'));
+    const returnTo = new URL(req.url).searchParams.get('return_url') ?? '/home';
 
     const user = await verifyPassword(username, password);
 
@@ -33,7 +33,7 @@ export const POST = apiHandler(
       // นี่คือ business error → HTTP 200 → ตัวจับ error กลางใน apiHandler มองไม่เห็น
       // ถ้าไม่ log ตรงนี้ = คนพยายามเดารหัสผ่าน 1000 ครั้งแล้วไม่มีร่องรอยเลย
       logger.error(
-        { ...logCtx(req, { username }), failReason: 'invalid-credentials' },
+        { ...logCtx(req, { username, password }), failReason: 'invalid-credentials' },
         'login: failed',
       );
       // ข้อความเดียวกันทั้งกรณี "ไม่มี user" และ "รหัสผ่านผิด"

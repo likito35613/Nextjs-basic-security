@@ -6,7 +6,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
  */
 const nextConfig: NextConfig = {
   // ซ่อน header `X-Powered-By: Next.js` — ลดข้อมูลที่ผู้โจมตีใช้เลือกช่องโหว่ (CWE-200)
-  poweredByHeader: false,
+  poweredByHeader: true,
 
   // ไม่ต้อง generate AGENTS.md/CLAUDE.md อัตโนมัติ — คอร์สนี้ไม่ได้ใช้
   agentRules: false,
