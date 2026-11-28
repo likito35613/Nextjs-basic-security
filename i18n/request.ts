@@ -18,13 +18,13 @@
  */
 import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
-import { LOCALE_COOKIE, resolveLocale } from '@/libs/locale';
+import { LOCALE_COOKIE } from '@/libs/locale';
 
 export default getRequestConfig(async () => {
   const raw = (await cookies()).get(LOCALE_COOKIE)?.value;
 
   // ★ บรรทัดที่เอกสารทางการไม่มี — ตรวจก่อนเอาไปใช้เสมอ
-  const locale = resolveLocale(raw);
+  const locale = raw || 'th';
 
   return {
     locale,

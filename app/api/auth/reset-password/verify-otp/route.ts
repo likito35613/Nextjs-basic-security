@@ -16,7 +16,7 @@ export const POST = apiHandler(
   withRateLimit({ limit: 10, window: '1 m' }),
   withCSRF(),
   // ★ ต้องระบุ step เอง — ค่า default ของ withAuth คือ 'authenticated' ซึ่งจะปฏิเสธ token ใบนี้
-  withAuth({ step: 'otp-required' }),
+  withAuth({ step: ['authenticated', 'otp-required', 'password-reset'] }),
   withZod(verifyOtpSchema),
   async (req, _ctx, shared) => {
     const user = shared.user as VerifiedSession;

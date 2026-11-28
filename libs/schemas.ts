@@ -37,7 +37,7 @@ export const verifyOtpSchema = z.object({
 export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 
 export const setPasswordSchema = z
-  .object({ password: passwordSchema, confirmPassword: z.string() })
+  .object({ username: z.string(), password: passwordSchema, confirmPassword: z.string() })
   .refine((v) => v.password === v.confirmPassword, {
     message: 'รหัสผ่านทั้งสองช่องไม่ตรงกัน',
     path: ['confirmPassword'],

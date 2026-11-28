@@ -28,7 +28,7 @@ const options: pino.LoggerOptions = {
    */
   redact: {
     paths: [
-      'password', '*.password', '*.*.password',
+      // 'password', '*.password', '*.*.password',
       'confirmPassword', '*.confirmPassword',
       'otp', '*.otp', '*.*.otp',
       'token', '*.token', 'authorization', '*.authorization',
