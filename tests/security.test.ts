@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { safeInternalPath } from '../libs/safeRedirect.ts';
 import { encodeCookieToken, decodeCookieToken } from '../libs/token.ts';
 import { resolveCategory } from '../libs/logCategory.ts';
+import { isSupportedLocale, resolveLocale } from '../libs/locale.ts';
 
 describe('safeInternalPath (CWE-601 open redirect)', () => {
   test('ยอมรับ path ภายใน', () => {
@@ -65,5 +66,37 @@ describe('resolveCategory (แยกไฟล์ log ตาม event)', () => {
   test('ค่าแปลก ๆ ตกไปที่ app ไม่พังและไม่หลุดออกนอกโฟลเดอร์', () => {
     assert.equal(resolveCategory({ msg: '../../etc/passwd' }), 'app');
     assert.equal(resolveCategory({}), 'app');
+  });
+});
+
+describe('allowlist ของภาษา (CWE-22 path traversal)', () => {
+  test('ยอมรับเฉพาะภาษาที่ระบบรองรับ', () => {
+    assert.equal(isSupportedLocale('th'), true);
+    assert.equal(isSupportedLocale('en'), true);
+  });
+
+  test('ปฏิเสธภาษาที่ไม่มีในระบบ', () => {
+    assert.equal(isSupportedLocale('ja'), false);
+    assert.equal(isSupportedLocale(''), false);
+  });
+
+  test('★ ปฏิเสธค่าที่พยายามออกนอกโฟลเดอร์ messages/', () => {
+    // ค่าเหล่านี้มาจาก cookie ที่ผู้ใช้แก้เองได้
+    // ถ้าหลุดไปต่อเป็น path ของ import() ได้ = อ่านไฟล์นอกโฟลเดอร์ได้
+    assert.equal(isSupportedLocale('../../etc/passwd'), false);
+    assert.equal(isSupportedLocale('../../../package'), false);
+    assert.equal(isSupportedLocale('th/../../secret'), false);
+  });
+
+  test('ปฏิเสธค่าที่ไม่ใช่ข้อความ', () => {
+    assert.equal(isSupportedLocale(null), false);
+    assert.equal(isSupportedLocale(undefined), false);
+    assert.equal(isSupportedLocale({ toString: () => 'th' }), false);
+  });
+
+  test('resolveLocale ตกกลับภาษาเริ่มต้นเสมอ ไม่เคยโยน error', () => {
+    assert.equal(resolveLocale('en'), 'en');
+    assert.equal(resolveLocale('../../etc/passwd'), 'th');
+    assert.equal(resolveLocale(undefined), 'th');
   });
 });

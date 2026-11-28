@@ -9,20 +9,26 @@
  */
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { getSession } from '@/libs/session';
 import LogoutButton from './LogoutButton';
+import LocaleSwitcher from '@/app/components/LocaleSwitcher';
 
 export default async function HomePage() {
   const session = await getSession();
   if (!session || session.step !== 'authenticated') redirect('/login');
 
+  // ใน Server Component ใช้ getTranslations (เป็น async) แทน useTranslations
+  const t = await getTranslations('home');
+
   return (
     <main>
-      <h1>สวัสดี {session.username}</h1>
-      <p className="muted">คุณเข้าสู่ระบบแล้ว — หน้านี้ถูกป้องกัน 2 ชั้น (proxy.ts + ตรวจซ้ำใน page)</p>
+      <h1>{t('greeting', { username: session.username })}</h1>
+      <p className="muted">{t('description')}</p>
+      <LocaleSwitcher />
 
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Claim ใน session token ของคุณ</h2>
+        <h2 style={{ marginTop: 0 }}>{t('claims')}</h2>
         <pre>{JSON.stringify(
           {
             username: session.username,
@@ -41,7 +47,7 @@ export default async function HomePage() {
       </div>
 
       <div className="row" style={{ marginTop: 24 }}>
-        {session.role === 'admin' && <Link href="/admin">ไปหน้า Admin</Link>}
+        {session.role === 'admin' && <Link href="/admin">{t('adminLink')}</Link>}
         <LogoutButton />
       </div>
     </main>

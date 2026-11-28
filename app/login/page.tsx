@@ -14,13 +14,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { loginSchema, type LoginInput } from '@/libs/schemas';
 import { apiFetch } from '@/libs/apiClient';
+import LocaleSwitcher from '@/app/components/LocaleSwitcher';
 
 export default function LoginPage() {
   const router = useRouter();
+  const t = useTranslations('login');
   const [serverError, setServerError] = useState('');
 
   const {
@@ -46,27 +49,28 @@ export default function LoginPage() {
 
   return (
     <main>
-      <h1>เข้าสู่ระบบ</h1>
-      <p className="muted">ทดลองด้วย <code>somchai / Passw0rd!123</code> หรือ <code>admin / Admin!2345</code></p>
+      <h1>{t('title')}</h1>
+      <p className="muted">{t('hint')}</p>
+      <LocaleSwitcher />
 
       <form className="card" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <label htmlFor="username">ชื่อผู้ใช้</label>
+        <label htmlFor="username">{t('username')}</label>
         <input id="username" autoComplete="username" {...register('username')} />
         {errors.username && <p className="error">{errors.username.message}</p>}
 
-        <label htmlFor="password">รหัสผ่าน</label>
+        <label htmlFor="password">{t('password')}</label>
         <input id="password" type="password" autoComplete="current-password" {...register('password')} />
         {errors.password && <p className="error">{errors.password.message}</p>}
 
         {serverError && <p className="error" style={{ marginTop: 16 }}>{serverError}</p>}
 
         <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}
+          {isSubmitting ? t('submitting') : t('submit')}
         </button>
       </form>
 
       <p className="muted" style={{ marginTop: 16 }}>
-        <Link href="/reset-password">ลืมรหัสผ่าน?</Link>
+        <Link href="/reset-password">{t('forgotPassword')}</Link>
       </p>
     </main>
   );

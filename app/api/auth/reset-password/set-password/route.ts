@@ -8,6 +8,8 @@ import { withZod } from '@/libs/withZod';
 import { setPasswordSchema, type SetPasswordInput } from '@/libs/schemas';
 import { updatePassword } from '@/data/users';
 import { clearSessionCookie } from '@/libs/session';
+import { logger } from '@/libs/logger';
+import { logCtx } from '@/libs/logCtx';
 import type { VerifiedSession } from '@/libs/token';
 
 export const POST = apiHandler(
@@ -22,13 +24,16 @@ export const POST = apiHandler(
     // username มาจาก token ไม่ใช่จาก body — ไม่งั้นผู้โจมตีตั้งรหัสผ่านให้คนอื่นได้
     const ok = await updatePassword(user.username, password);
     if (!ok) {
-    // TODO (Lab 8): บันทึก log ตรงนี้
+      logger.error(
+        { ...logCtx(req, { username: user.username }), failReason: 'user-not-found' },
+        'reset-password: failed',
+      );
       return apiError('ไม่สามารถตั้งรหัสผ่านใหม่ได้', { code: 4003 });
     }
 
     const res = apiSuccess({ updated: true });
     clearSessionCookie(res); // ตั้งรหัสใหม่แล้วต้อง login ใหม่เสมอ
-    // TODO (Lab 8): บันทึก log ตรงนี้
+    logger.info({ ...logCtx(req, { username: user.username }) }, 'reset-password: success');
     return res;
   },
 );

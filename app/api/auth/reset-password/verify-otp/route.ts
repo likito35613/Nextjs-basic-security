@@ -8,6 +8,8 @@ import { withZod } from '@/libs/withZod';
 import { verifyOtpSchema, type VerifyOtpInput } from '@/libs/schemas';
 import { verifyOtp } from '@/data/otpStore';
 import { setSessionCookie } from '@/libs/session';
+import { logger } from '@/libs/logger';
+import { logCtx } from '@/libs/logCtx';
 import type { VerifiedSession } from '@/libs/token';
 
 export const POST = apiHandler(
@@ -22,7 +24,10 @@ export const POST = apiHandler(
 
     const result = verifyOtp(user.username, otp);
     if (result !== 'ok') {
-    // TODO (Lab 8): บันทึก log ตรงนี้
+      logger.error(
+        { ...logCtx(req, { username: user.username }), failReason: result },
+        'reset-password: otp verification failed',
+      );
       return apiError('รหัส OTP ไม่ถูกต้องหรือหมดอายุ', { code: 4002 });
     }
 
@@ -35,7 +40,7 @@ export const POST = apiHandler(
       src: user.src, // src มาจาก token ใบเดิม ไม่รับจาก client ซ้ำ
     }, 300);
 
-    // TODO (Lab 8): บันทึก log ตรงนี้
+    logger.info({ ...logCtx(req, { username: user.username }) }, 'reset-password: otp verified');
     return res;
   },
 );

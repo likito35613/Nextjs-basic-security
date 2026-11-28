@@ -1,0 +1,55 @@
+### ═══════════════════════════════════════════════════════════════════════════
+###  ตัวแปร — แก้ @csrf ให้ตรงกับ cookie CSRF_TOKEN ในเบราว์เซอร์ก่อนใช้งาน
+### ═══════════════════════════════════════════════════════════════════════════
+@host = http://localhost:3000
+@csrf = วางค่า-CSRF_TOKEN-ที่นี่
+
+### ── 1. โหลดหน้าเว็บก่อน เพื่อให้ proxy.ts แจก cookie CSRF_TOKEN ให้
+GET {{host}}/login
+
+### ── 2. login โดย "ลืม" แนบ x-csrf-token  →  ต้องได้ 403 Invalid CSRF Token
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "somchai", "password": "Passw0rd!123" }
+
+### ── 3. login ด้วยรหัสผ่านผิด  →  HTTP 200 แต่ ok:false  ★ business error
+###    ลองดูใน terminal จะเห็น log level=error พร้อม failReason
+POST {{host}}/api/auth/login
+Content-Type: application/json
+x-csrf-token: {{csrf}}
+
+{ "username": "somchai", "password": "ThisIsWrong1" }
+
+### ── 4. login ด้วย body ที่ผิดรูป  →  HTTP 422 พร้อมรายการ field ที่ผิด
+POST {{host}}/api/auth/login
+Content-Type: application/json
+x-csrf-token: {{csrf}}
+
+{ "username": "a", "password": "" }
+
+### ── 5. login สำเร็จ  →  ได้ cookie SESSION กลับมา (ดู header Set-Cookie)
+###    สังเกต flag: HttpOnly; SameSite=Strict
+POST {{host}}/api/auth/login
+Content-Type: application/json
+x-csrf-token: {{csrf}}
+
+{ "username": "somchai", "password": "Passw0rd!123" }
+
+### ── 6. อ่านข้อมูลตัวเอง (ต้อง login ก่อน)
+GET {{host}}/api/me
+
+### ── 7. เรียก endpoint ของ admin ด้วย session ของ user ธรรมดา  →  403
+###    role ถูกอ่านจาก claim ใน token ไม่ใช่จากอะไรที่เราส่งไปได้
+GET {{host}}/api/admin/users
+
+### ── 8. ยิง login รัว ๆ 6 ครั้ง (limit = 5/นาที)  →  ครั้งท้าย ๆ ได้ 429 + Retry-After
+POST {{host}}/api/auth/login
+Content-Type: application/json
+x-csrf-token: {{csrf}}
+
+{ "username": "nobody", "password": "whatever123" }
+
+### ── 9. ออกจากระบบ
+POST {{host}}/api/auth/logout
+x-csrf-token: {{csrf}}
