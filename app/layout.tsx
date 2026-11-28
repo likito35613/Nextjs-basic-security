@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale } from 'next-intl/server';
 import './globals.css';
 
 /**
@@ -11,6 +13,8 @@ import './globals.css';
  * (หน้าหลัง auth ไม่ควรถูก cache แบบ static อยู่แล้ว จึงไม่เสียอะไร)
  *
  * ลบบรรทัดนี้ออกแล้ว `npm run build && npm start` ดูได้เลย — หน้าจะขาวและ Console ขึ้น CSP error
+ * (หลัง Lab 10 จะไม่ขาว เพราะ layout อ่าน cookie ภาษาด้วย getLocale() ทำให้ Next render ใหม่ทุกครั้งอยู่แล้ว
+ *  แต่ยังต้องคงบรรทัดนี้ไว้ — ถ้าวันหนึ่งเลิกอ่าน cookie หน้าจะกลับไปขาวทันทีโดยไม่มีใครรู้ตัว)
  */
 export const dynamic = 'force-dynamic';
 
@@ -19,10 +23,16 @@ export const metadata: Metadata = {
   description: 'ตัวอย่างระบบ Next.js ที่ทำตาม Secure Development Guideline',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // อ่านภาษาที่ผ่าน allowlist แล้วจาก i18n/request.ts
+  const locale = await getLocale();
+
   return (
-    <html lang="th">
-      <body>{children}</body>
+    // ★ lang ต้องเปลี่ยนตามภาษาจริง — โปรแกรมอ่านหน้าจอและการตัดคำของเบราว์เซอร์ใช้ค่านี้
+    <html lang={locale}>
+      <body>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

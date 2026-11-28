@@ -7,6 +7,8 @@ import { apiSuccess } from '@/libs/apiResponse';
 import { withRateLimit } from '@/libs/withRateLimit';
 import { withAuth } from '@/libs/withAuth';
 import { listUsers } from '@/data/users';
+import { logger } from '@/libs/logger';
+import { logCtx } from '@/libs/logCtx';
 import type { VerifiedSession } from '@/libs/token';
 
 export const GET = apiHandler(
@@ -16,8 +18,7 @@ export const GET = apiHandler(
     const user = shared.user as VerifiedSession;
     const rows = listUsers();
     // การเข้าถึงข้อมูลที่อ่อนไหวควรมีร่องรอยเสมอ (A09 — audit trail)
-    // TODO (Lab 8): เปลี่ยนเป็น structured logging
-    console.info(`admin: ${user.username} listed ${rows.length} users`);
+    logger.info({ ...logCtx(req, { username: user.username, count: rows.length }) }, 'admin: list users');
     return apiSuccess({ users: rows });
   },
 );

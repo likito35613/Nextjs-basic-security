@@ -11,7 +11,8 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { apiError } from './apiResponse';
-import { clientIp } from './logCtx';
+import { logger } from './logger';
+import { clientIp, logCtx } from './logCtx';
 
 type Bucket = { count: number; resetAt: number };
 const buckets = new Map<string, Bucket>();
@@ -43,7 +44,10 @@ export function withRateLimit(opts: { limit: number; window: string }) {
     bucket.count += 1;
     if (bucket.count > opts.limit) {
       const retryAfter = Math.ceil((bucket.resetAt - now) / 1000);
-      // TODO (Lab 8): บันทึก log ตรงนี้
+      logger.warn(
+        { ...logCtx(req), limit: opts.limit, window: opts.window, retryAfter },
+        'security: rate limit exceeded',
+      );
       const res = apiError('Too Many Requests', { code: 429, status: 429 });
       res.headers.set('Retry-After', String(retryAfter));
       return res;

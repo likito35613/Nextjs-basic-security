@@ -16,6 +16,8 @@ import { requestOtpSchema, type RequestOtpInput } from '@/libs/schemas';
 import { findUser } from '@/data/users';
 import { issueOtp } from '@/data/otpStore';
 import { setSessionCookie } from '@/libs/session';
+import { logger } from '@/libs/logger';
+import { logCtx } from '@/libs/logCtx';
 
 export const POST = apiHandler(
   withRateLimit({ limit: 3, window: '1 m' }), // ขอ OTP ถี่ ๆ = ทั้งกวนคนอื่นและเปลืองค่า SMS
@@ -28,14 +30,20 @@ export const POST = apiHandler(
     // ★ ตอบ "สำเร็จ" เหมือนกันหมดไม่ว่า username จะมีจริงหรือไม่
     //   ถ้าตอบว่า "ไม่พบผู้ใช้" = ยกรายชื่อ user ทั้งระบบให้ผู้โจมตีฟรี ๆ (user enumeration)
     if (!user) {
-    // TODO (Lab 8): บันทึก log ตรงนี้
+      logger.warn(
+        { ...logCtx(req, { username }), failReason: 'user-not-found' },
+        'reset-password: otp requested for unknown user',
+      );
       return apiSuccess({ sent: true }); // ตอบเหมือนกรณีสำเร็จ
     }
 
     const otp = issueOtp(user.username);
     // ในระบบจริงตรงนี้คือส่ง SMS/อีเมล — ห้อง lab พิมพ์ลง console ให้เห็น
     // ⚠️ สังเกตว่า field ชื่อ `otp` จะถูก pino redact อัตโนมัติ ลองดูใน log ได้เลย
-    // TODO (Lab 8): บันทึก log ตรงนี้
+    logger.info(
+      { ...logCtx(req, { username: user.username }), otp, channel: 'console-demo' },
+      'reset-password: otp issued',
+    );
     console.log(`\n  ┌── [DEMO ONLY] OTP ของ ${user.username} คือ ${otp} (อายุ 5 นาที)\n`);
 
     const res = apiSuccess({ sent: true });

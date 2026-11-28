@@ -4,6 +4,7 @@
  * ⚠️ แต่ client validation เป็นแค่ UX — **server ต้อง validate ซ้ำเสมอ** (client แก้ได้)
  */
 import { z } from 'zod';
+import { LOCALES } from './locale';
 
 /** username: จำกัดชุดตัวอักษรให้แคบที่สุดเท่าที่ใช้งานจริง = ลดพื้นที่โจมตี injection */
 export const usernameSchema = z
@@ -42,3 +43,15 @@ export const setPasswordSchema = z
     path: ['confirmPassword'],
   });
 export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
+
+/**
+ * ★ allowlist ของภาษา ในรูปของ schema  [Lab 10]
+ *
+ * `z.enum` รับได้เฉพาะค่าที่อยู่ในรายการเท่านั้น — ค่าอื่นถูกปฏิเสธตั้งแต่ guard ด่านที่ 4
+ * เป็นการป้องกันชั้นที่สอง ซ้อนกับ `resolveLocale()` ที่ i18n/request.ts
+ * (ชั้นเดียวก็พอ แต่สองชั้นแปลว่าลืมชั้นใดชั้นหนึ่งแล้วยังไม่พัง)
+ */
+export const localeSchema = z.object({
+  locale: z.enum(LOCALES),
+});
+export type LocaleInput = z.infer<typeof localeSchema>;

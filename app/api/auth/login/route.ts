@@ -13,6 +13,8 @@ import { withZod } from '@/libs/withZod';
 import { loginSchema, type LoginInput } from '@/libs/schemas';
 import { verifyPassword } from '@/data/users';
 import { setSessionCookie } from '@/libs/session';
+import { logger } from '@/libs/logger';
+import { logCtx } from '@/libs/logCtx';
 import { safeInternalPath } from '@/libs/safeRedirect';
 
 export const POST = apiHandler(
@@ -30,7 +32,10 @@ export const POST = apiHandler(
       // ── failure path ต้อง log เอง! ──────────────────────────────────────────
       // นี่คือ business error → HTTP 200 → ตัวจับ error กลางใน apiHandler มองไม่เห็น
       // ถ้าไม่ log ตรงนี้ = คนพยายามเดารหัสผ่าน 1000 ครั้งแล้วไม่มีร่องรอยเลย
-    // TODO (Lab 8): บันทึก log ตรงนี้
+      logger.error(
+        { ...logCtx(req, { username }), failReason: 'invalid-credentials' },
+        'login: failed',
+      );
       // ข้อความเดียวกันทั้งกรณี "ไม่มี user" และ "รหัสผ่านผิด"
       // → ผู้โจมตีแยกไม่ออกว่า username ไหนมีจริง (กัน user enumeration)
       return apiError('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', { code: 4001 });
@@ -46,7 +51,7 @@ export const POST = apiHandler(
       src: 'password-login',
     });
 
-    // TODO (Lab 8): บันทึก log ตรงนี้
+    logger.info({ ...logCtx(req, { username: user.username, role: user.role }) }, 'login: success');
     return res;
   },
 );

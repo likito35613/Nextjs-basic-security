@@ -13,6 +13,8 @@
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import { apiError } from './apiResponse';
+import { logger } from './logger';
+import { logCtx } from './logCtx';
 
 export type RouteContext = { params: Promise<Record<string, string | string[] | undefined>> };
 
@@ -43,9 +45,14 @@ export function apiHandler(...chain: ApiMiddleware[]) {
        * ⚠️ business error ที่คืน apiError(...) แบบ HTTP 200 จะ **ไม่** มาถึงตรงนี้
        *    → handler ต้อง logger.error เองในทุก failure path (ดู libs/apiResponse.ts)
        */
-      // TODO (Lab 8): ตอนนี้ยังเป็น console.error ธรรมดา — ยังค้นย้อนหลังไม่ได้ ไม่มี ip/ua
-      //                Lab 8 จะเปลี่ยนเป็น structured logging (pino) ที่ redact ความลับให้ด้วย
-      console.error('api error:', err instanceof Error ? err.message : err);
+      logger.error(
+        {
+          ...logCtx(req),
+          failReason: err instanceof Error ? err.message : 'unknown',
+          stack: err instanceof Error ? err.stack : undefined,
+        },
+        'api: unhandled error',
+      );
       // ห้ามส่ง stack/ข้อความ error จริงกลับไปหา client (CWE-209 information exposure)
       return apiError('Internal Server Error', { code: 500, status: 500 });
     }

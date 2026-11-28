@@ -1,0 +1,22 @@
+{
+  "common": {
+    "appName": "Secure Next.js Demo",
+    "language": "Language",
+    "signOut": "Sign out"
+  },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Checking…",
+    "forgotPassword": "Forgot your password?",
+    "hint": "Try somchai / Passw0rd!123 or admin / Admin!2345"
+  },
+  "home": {
+    "greeting": "Hello {username}",
+    "description": "You are signed in — this page is protected twice (proxy.ts + a re-check in the page)",
+    "claims": "Claims inside your session token",
+    "adminLink": "Go to admin page"
+  }
+}

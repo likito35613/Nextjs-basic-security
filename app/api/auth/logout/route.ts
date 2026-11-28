@@ -4,6 +4,8 @@ import { apiSuccess } from '@/libs/apiResponse';
 import { withCSRF } from '@/libs/withCSRF';
 import { withAuth } from '@/libs/withAuth';
 import { clearSessionCookie } from '@/libs/session';
+import { logger } from '@/libs/logger';
+import { logCtx } from '@/libs/logCtx';
 import type { VerifiedSession } from '@/libs/token';
 
 export const POST = apiHandler(
@@ -14,8 +16,7 @@ export const POST = apiHandler(
     const user = shared.user as VerifiedSession;
     const res = apiSuccess({ loggedOut: true });
     clearSessionCookie(res);
-    // TODO (Lab 8): เปลี่ยนเป็น structured logging
-    console.info(`logout: ${user.username}`);
+    logger.info({ ...logCtx(req, { username: user.username }) }, 'logout: success');
     return res;
   },
 );
