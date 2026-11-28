@@ -1,0 +1,17 @@
+# .gitleaks.toml — ตั้งค่าตัวสแกนหา secret ที่หลุดเข้า git  [ภาคผนวก ง · ไม่บังคับ]
+# ใช้กับ:  gitleaks git                          (สแกน git history ทั้งหมด)
+#          gitleaks dir .                        (สแกนไฟล์ในโฟลเดอร์ปัจจุบัน)
+#          gitleaks git --pre-commit --staged    (สแกนก่อน commit — ใส่ใน pre-commit hook)
+[extend]
+useDefault = true
+
+[allowlist]
+description = "ไฟล์ที่ตั้งใจให้มีค่าตัวอย่าง"
+paths = [
+  '''\.env\.example$''',
+  '''course/.*\.md$''',
+  '''handouts/.*\.md$''',
+]
+# hash ตัวอย่างของ bcrypt ใน data/users.ts เป็นค่าที่ตั้งใจ commit (เป็น hash ไม่ใช่รหัสผ่าน)
+regexTarget = "match"
+regexes = ['''\$2b\$12\$''']
