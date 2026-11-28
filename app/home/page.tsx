@@ -10,6 +10,7 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getSession } from '@/libs/session';
+import LogoutButton from './LogoutButton';
 
 export default async function HomePage() {
   const session = await getSession();
@@ -40,7 +41,8 @@ export default async function HomePage() {
       </div>
 
       <div className="row" style={{ marginTop: 24 }}>
-        <a href="/api/auth/logout">ออกจากระบบ</a>
+        {session.role === 'admin' && <Link href="/admin">ไปหน้า Admin</Link>}
+        <LogoutButton />
       </div>
     </main>
   );
