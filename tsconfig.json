@@ -5,8 +5,11 @@
     "allowJs": true,
     "skipLibCheck": true,
 
-    /* TODO (Lab 1): ต้องเปิดอะไรเพิ่มตรงนี้อีก 1 ตัว? (คำใบ้: เกี่ยวกับการหยิบค่าจาก array) */
+    /* เปิดโหมดเข้มงวดไว้ตั้งแต่วันแรก  [Lab 1]
+       strict                 : บังคับจัดการ null/undefined → ลดบั๊กที่กลายเป็นช่องโหว่
+       noUncheckedIndexedAccess: arr[i] / obj[key] มีสิทธิ์เป็น undefined เสมอ → บังคับให้เช็คก่อนใช้ */
     "strict": true,
+    "noUncheckedIndexedAccess": true,
 
     "noEmit": true,
     "esModuleInterop": true,

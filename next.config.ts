@@ -1,8 +1,21 @@
 import type { NextConfig } from 'next';
 
+/**
+ * next.config.ts — ตั้งค่าโปรเจคให้ปลอดภัยตั้งแต่วันแรก (ตั้งครั้งเดียว)  [Lab 1]
+ */
 const nextConfig: NextConfig = {
+  // ซ่อน header `X-Powered-By: Next.js` — ลดข้อมูลที่ผู้โจมตีใช้เลือกช่องโหว่ (CWE-200)
+  poweredByHeader: false,
+
+  // ไม่ต้อง generate AGENTS.md/CLAUDE.md อัตโนมัติ — คอร์สนี้ไม่ได้ใช้
   agentRules: false,
-  /* TODO (Lab 1): ตั้งค่าความปลอดภัยพื้นฐาน 3 ตัวตรงนี้ */
+
+  // build ออกมาเป็นชุดที่ deploy ได้ด้วยตัวเอง (PM2 / Docker) — ไม่ต้องยก node_modules ทั้งก้อนขึ้น server
+  output: 'standalone',
+
+  // แพ็กเกจที่ต้องรันเป็น Node module จริง ๆ ห้าม bundle
+  // (pino เขียนไฟล์ด้วย fs, ส่วน mssql/tedious ใช้ native socket)
+  serverExternalPackages: ['pino', 'pino-pretty'],
 };
 
 export default nextConfig;

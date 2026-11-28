@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# --- กัน secret และ log ไม่ให้เข้า git  [Lab 1] ---
+.env
+.env.*
+!.env.example
+/logs
