@@ -4,17 +4,29 @@
  * Next.js 16 เปลี่ยนชื่อไฟล์นี้จาก `middleware.ts` เป็น `proxy.ts`
  * (`export function proxy()` + `export const config`)
  *
- * ตอนนี้ทำ 2 หน้าที่:
- *   1) สร้าง CSP nonce ใหม่ทุก request   [Lab 3]
- *   2) ใส่ security headers ทุก response  [Lab 2]
- * Lab 4 จะเพิ่มการเด้งไปหน้า login เข้ามาในไฟล์นี้
+ * ตอนนี้ทำ 3 หน้าที่:
+ *   1) สร้าง CSP nonce ใหม่ทุก request          [Lab 3]
+ *   2) ใส่ security headers ทุก response         [Lab 2]
+ *   3) ตรวจบัตร session → พาไปหน้าที่ถูกต้อง    [Lab 4]
+ *
+ * ★ ข้อ 3 เป็น "ด่าน UX" (พาผู้ใช้ไปหน้าที่ถูก) ไม่ใช่ด่านสุดท้าย
+ *   ผู้โจมตียิง /api/... ตรง ๆ ได้ — ด่านจริงต้องอยู่ที่ API (พรุ่งนี้)
  *
  * ⚠️ ไฟล์นี้ทำงานกับแทบทุก request — ทำให้เบาที่สุด: ไม่อ่านไฟล์ ไม่ต่อ DB ไม่เขียน log ที่นี่
  *    (Next 16 รัน proxy บน Node.js แล้ว import ได้ทุกอย่าง แต่ทุกมิลลิวินาทีที่เพิ่ม = ทุกหน้าช้าลง)
  */
 import { NextResponse, type NextRequest } from 'next/server';
+import { decryptSession } from '@/libs/token';
 
-export function proxy(req: NextRequest) {
+/** หน้าที่ต้อง login ก่อนถึงจะเข้าได้ */
+const PROTECTED_PATHS = ['/home', '/admin'];
+/** หน้าที่ login แล้วไม่ควรเข้าอีก (พากลับ /home) */
+const AUTH_PATHS = ['/login'];
+
+// ★ Lab 4: เปลี่ยนเป็น async เพราะ decryptSession ต้อง await
+export async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
   // ---------------------------------------------------------------------------
   // 1) CSP nonce — สุ่มใหม่ทุก request   [Lab 3]
   // ---------------------------------------------------------------------------
@@ -49,7 +61,23 @@ export function proxy(req: NextRequest) {
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
 
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
+  // ---------------------------------------------------------------------------
+  // 3) ตรวจบัตร session แล้วพาไปหน้าที่ถูกต้อง   [Lab 4]
+  // ---------------------------------------------------------------------------
+  const session = await decryptSession(req.cookies.get('SESSION')?.value); // ใช้ไม่ได้ = null
+  const isLoggedIn = session !== null;
+
+  const isProtected = PROTECTED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isAuthPage = AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+  let res: NextResponse;
+  if (isProtected && !isLoggedIn) {
+    res = NextResponse.redirect(new URL('/login', req.url));   // ยังไม่ login → ไปหน้า login
+  } else if (isAuthPage && isLoggedIn) {
+    res = NextResponse.redirect(new URL('/home', req.url));    // login แล้ว → ไม่ต้องเห็นหน้า login อีก
+  } else {
+    res = NextResponse.next({ request: { headers: requestHeaders } }); // ปล่อยผ่านตามปกติ
+  }
 
   // ---------------------------------------------------------------------------
   // 2) Security headers — ใส่ทุก response   [Lab 2]
