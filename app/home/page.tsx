@@ -1,40 +1,42 @@
-'use client';
+/**
+ * app/home/page.tsx — Server Component  [Lab 4]
+ * อ่านบัตรจาก cookie ฝั่ง server โดยตรง — ไม่มีข้อมูลผู้ใช้ใน localStorage แล้ว
+ *
+ * proxy.ts พาคนที่ยังไม่ login ไป /login อยู่แล้ว แต่หน้านี้ตรวจซ้ำอีกชั้น
+ * — ถ้าวันหนึ่งมีคนแก้ matcher พลาดจนหน้านี้หลุดจาก proxy ระบบต้องไม่พัง
+ */
+import { redirect } from 'next/navigation';
+import { getSession } from '@/libs/session';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-
-type User = { username: string; role: string; email: string; id_card: string; birthdate: string };
-
-export default function HomePage() {
-  const [user, setUser] = useState<User | null>(null);
-
-  useEffect(() => {
-    const raw = localStorage.getItem('user');
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- โค้ดเดิมที่ยังไม่ปลอดภัย Lab 4 จะลบทิ้งทั้งก้อน
-    if (raw) setUser(JSON.parse(raw));
-  }, []);
-
-  if (!user) {
-    return (
-      <main>
-        <h1>ยังไม่ได้เข้าสู่ระบบ</h1>
-        <p><Link href="/login">ไปหน้าเข้าสู่ระบบ</Link></p>
-      </main>
-    );
-  }
+export default async function HomePage() {
+  const session = await getSession();
+  if (!session) redirect('/login');
 
   return (
     <main>
-      <h1>สวัสดี {user.username}</h1>
+      <h1>สวัสดี {session.username}</h1>
+      <p className="muted">คุณเข้าสู่ระบบแล้ว — หน้านี้ถูกป้องกัน 2 ชั้น (proxy.ts + ตรวจซ้ำในหน้านี้)</p>
+
       <div className="card">
-        <pre>{JSON.stringify(user, null, 2)}</pre>
+        <h2 style={{ marginTop: 0 }}>ข้อมูลในบัตร (session) ของคุณ</h2>
+        <pre>{JSON.stringify(
+          {
+            username: session.username,
+            role: session.role,
+            expiresAt: new Date(session.exp * 1000).toISOString(),
+          },
+          null,
+          2,
+        )}</pre>
+        <p className="muted">
+          ค่าเหล่านี้อยู่ในบัตรที่ <b>เข้ารหัสแล้ว</b> — ลอง copy ค่า cookie SESSION
+          ไปวางใน jwt.io จะอ่านไม่ออก เพราะเป็น JWE ไม่ใช่ JWS
+        </p>
       </div>
-      <button
-        className="ghost"
-        onClick={() => { localStorage.removeItem('user'); location.href = '/login'; }}
-      >
-        ออกจากระบบ
-      </button>
+
+      <div className="row" style={{ marginTop: 24 }}>
+        <a href="/api/auth/logout">ออกจากระบบ</a>
+      </div>
     </main>
   );
 }
