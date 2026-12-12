@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_NAME } from '@/libs/appConfig';
 import { loginSchema, type LoginInput } from '@/libs/schemas';
+import { apiFetch } from '@/libs/apiClient';
 
 /** หน้าตาของรายการ field ที่ผิด ที่ withZod ส่งกลับมาใน error.detail */
 type FieldIssue = { field: string; message: string };
@@ -39,12 +40,7 @@ export default function LoginPage() {
 
   async function onSubmit(values: LoginInput) {
     setServerError('');
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    });
-    const result = await res.json();
+    const result = await apiFetch<{ username: string; role: string }>('/api/auth/login', { json: values });
 
     if (result.ok) {
       router.push('/home');
@@ -53,7 +49,7 @@ export default function LoginPage() {
     }
 
     // ④-ก 422 = ข้อมูลผิดรูป → แสดงใต้ช่องที่ผิด (ข้อความจาก server ขึ้นต้นด้วย "(server)")
-    if (res.status === 422 && Array.isArray(result.error?.detail)) {
+    if (result.error.code === 422 && Array.isArray(result.error.detail)) {
       for (const issue of result.error.detail as FieldIssue[]) {
         if (issue.field === 'username' || issue.field === 'password') {
           setError(issue.field, { message: `(server) ${issue.message}` });
@@ -63,7 +59,7 @@ export default function LoginPage() {
     }
 
     // ④-ข business error เช่นรหัสผ่านผิด → ข้อความรวม
-    setServerError(result.error?.message ?? 'เข้าสู่ระบบไม่สำเร็จ');
+    setServerError(result.error.message);
   }
 
   return (
