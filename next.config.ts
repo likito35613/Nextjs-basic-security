@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 /**
  * next.config.ts — ตั้งค่าโปรเจคให้ปลอดภัยตั้งแต่วันแรก (ตั้งครั้งเดียว)  [Lab 1]
@@ -18,4 +19,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['pino', 'pino-pretty'],
 };
 
-export default nextConfig;
+/**
+ * next-intl ต้องรู้ว่าไฟล์ตั้งค่าภาษาอยู่ที่ไหน  [Lab 8]
+ * plugin ตัวนี้แค่ผูก path ของ i18n/request.ts เข้ากับ build — ไม่ได้แตะค่าอื่นที่เราตั้งไว้
+ */
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
+
+export default withNextIntl(nextConfig);

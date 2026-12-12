@@ -4,6 +4,7 @@
  * ⚠️ แต่ client validation เป็นแค่ UX — **server ต้อง validate ซ้ำเสมอ** (client แก้ได้)
  */
 import { z } from 'zod';
+import { LOCALES } from './locale';
 
 /** username: จำกัดชุดตัวอักษรให้แคบที่สุดเท่าที่ใช้งานจริง = ลดพื้นที่โจมตี injection */
 export const usernameSchema = z
@@ -18,3 +19,9 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'กรุณากรอกรหัสผ่าน').max(128),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** ภาษาที่ผู้ใช้เลือก — z.enum = รับเฉพาะค่าในรายการ (allowlist)  [Lab 8] */
+export const localeSchema = z.object({
+  locale: z.enum(LOCALES),
+});
+export type LocaleInput = z.infer<typeof localeSchema>;
