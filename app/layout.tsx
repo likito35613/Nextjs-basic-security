@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale } from 'next-intl/server';
 import './globals.css';
 
 /**
@@ -19,10 +21,13 @@ export const metadata: Metadata = {
   description: 'ตัวอย่างระบบ Next.js ที่ทำตาม Secure Development Guideline',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();                     // ภาษาที่ผ่าน allowlist แล้ว (จาก i18n/request.ts)
   return (
-    <html lang="th">
-      <body>{children}</body>
+    <html lang={locale}>
+      <body>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

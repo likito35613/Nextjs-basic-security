@@ -17,6 +17,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
+import LocaleSwitcher from '@/app/components/LocaleSwitcher';
 import { APP_NAME } from '@/libs/appConfig';
 import { loginSchema, type LoginInput } from '@/libs/schemas';
 import { apiFetch } from '@/libs/apiClient';
@@ -26,6 +28,7 @@ type FieldIssue = { field: string; message: string };
 
 export default function LoginPage() {
   const router = useRouter();
+  const t = useTranslations('login');                   // อ่านข้อความจากหมวด "login" ใน messages/<ภาษา>.json
   const [serverError, setServerError] = useState('');
 
   // ① สร้างฟอร์ม — ได้เครื่องมือมา 4 ตัว
@@ -64,22 +67,23 @@ export default function LoginPage() {
 
   return (
     <main>
-      <h1>เข้าสู่ระบบ — {APP_NAME}</h1>
-      <p className="muted">ทดลองด้วย somchai / Passw0rd!123</p>
+      <LocaleSwitcher />
+      <h1>{t('title')} — {APP_NAME}</h1>
+      <p className="muted">{t('hint')}</p>
 
       {/* noValidate = ปิดการตรวจของเบราว์เซอร์เอง ให้ zod เป็นคนตรวจคนเดียว */}
       <form className="card" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <label htmlFor="username">ชื่อผู้ใช้</label>
+        <label htmlFor="username">{t('username')}</label>
         <input id="username" autoComplete="username" {...register('username')} />
         {errors.username && <p className="error">{errors.username.message}</p>}
 
-        <label htmlFor="password">รหัสผ่าน</label>
+        <label htmlFor="password">{t('password')}</label>
         <input id="password" type="password" autoComplete="current-password" {...register('password')} />
         {errors.password && <p className="error">{errors.password.message}</p>}
 
         {serverError && <p className="error">{serverError}</p>}
         <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}
+          {isSubmitting ? t('submitting') : t('submit')}
         </button>
       </form>
     </main>
