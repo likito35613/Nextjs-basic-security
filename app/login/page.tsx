@@ -1,48 +1,90 @@
 'use client';
 
+/**
+ * app/login/page.tsx — ฟอร์ม login ด้วย React Hook Form + Zod  [Lab 5]
+ *
+ * ① useForm + zodResolver(loginSchema) — ตรวจข้อมูลบนเบราว์เซอร์ ด้วย schema ตัวเดียวกับที่ server ใช้ใน withZod
+ * ② register('ชื่อช่อง')               — ผูกช่องกรอกเข้ากับฟอร์ม (ไม่ต้องมี useState ทีละช่อง)
+ * ③ handleSubmit(onSubmit)            — ตรวจผ่านก่อน ถึงจะเรียก onSubmit (ไม่ผ่าน = ไม่ส่งไป server เลย)
+ * ④ อ่านผลจาก server
+ *      422 → ข้อมูลผิดรูป: เอารายการ field ที่ผิดมาแสดงใต้ช่อง (setError)
+ *      ok:false → business error เช่นรหัสผ่านผิด: แสดงข้อความรวมใต้ฟอร์ม
+ *
+ * ★ การตรวจบนเบราว์เซอร์เป็นแค่ UX (ผู้ใช้รู้ทันทีว่ากรอกผิด) — ผู้โจมตีข้ามได้เสมอ
+ *   server จึงต้องตรวจซ้ำด้วย withZod ทุกครั้ง
+ */
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_NAME } from '@/libs/appConfig';
+import { loginSchema, type LoginInput } from '@/libs/schemas';
+
+/** หน้าตาของรายการ field ที่ผิด ที่ withZod ส่งกลับมาใน error.detail */
+type FieldIssue = { field: string; message: string };
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [serverError, setServerError] = useState('');
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
+  // ① สร้างฟอร์ม — ได้เครื่องมือมา 4 ตัว
+  const {
+    register,                                // ② ผูกช่องกรอก
+    handleSubmit,                            // ③ ตรวจก่อนส่ง
+    setError,                                // ④ ใส่ข้อความผิดจาก server ลงใต้ช่อง
+    formState: { errors, isSubmitting },     // ข้อความผิดของแต่ละช่อง · กำลังส่งอยู่ไหม
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),      // ★ Lab 5 ขั้นทดสอบ: comment บรรทัดนี้ เพื่อดูว่า server ตรวจซ้ำจริง
+  });
+
+  async function onSubmit(values: LoginInput) {
+    setServerError('');
     const res = await fetch('/api/auth/login', {
       method: 'POST',
-      // ไม่ต้องแนบ API key จากฝั่ง client อีกต่อไป —
-      // ถ้า backend ต้องใช้คีย์เพื่อคุยกับระบบอื่น ให้ backend อ่านจาก env ของตัวเอง
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify(values),
     });
-    const data = await res.json();
-    if (!data.ok) {
-      setError(data.message ?? 'เข้าสู่ระบบไม่สำเร็จ');
+    const result = await res.json();
+
+    if (result.ok) {
+      router.push('/home');
+      router.refresh();
       return;
     }
-    // ★ เลิกใช้ localStorage แล้ว — session อยู่ใน httpOnly cookie ที่ JS อ่านไม่ได้
-    router.push('/home');
-    router.refresh();
+
+    // ④-ก 422 = ข้อมูลผิดรูป → แสดงใต้ช่องที่ผิด (ข้อความจาก server ขึ้นต้นด้วย "(server)")
+    if (res.status === 422 && Array.isArray(result.error?.detail)) {
+      for (const issue of result.error.detail as FieldIssue[]) {
+        if (issue.field === 'username' || issue.field === 'password') {
+          setError(issue.field, { message: `(server) ${issue.message}` });
+        }
+      }
+      return;
+    }
+
+    // ④-ข business error เช่นรหัสผ่านผิด → ข้อความรวม
+    setServerError(result.error?.message ?? 'เข้าสู่ระบบไม่สำเร็จ');
   }
 
   return (
     <main>
       <h1>เข้าสู่ระบบ — {APP_NAME}</h1>
       <p className="muted">ทดลองด้วย somchai / Passw0rd!123</p>
-      <form className="card" onSubmit={onSubmit}>
+
+      {/* noValidate = ปิดการตรวจของเบราว์เซอร์เอง ให้ zod เป็นคนตรวจคนเดียว */}
+      <form className="card" onSubmit={handleSubmit(onSubmit)} noValidate>
         <label htmlFor="username">ชื่อผู้ใช้</label>
-        <input id="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+        <input id="username" autoComplete="username" {...register('username')} />
+        {errors.username && <p className="error">{errors.username.message}</p>}
 
         <label htmlFor="password">รหัสผ่าน</label>
-        <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input id="password" type="password" autoComplete="current-password" {...register('password')} />
+        {errors.password && <p className="error">{errors.password.message}</p>}
 
-        {error && <p className="error">{error}</p>}
-        <button type="submit">เข้าสู่ระบบ</button>
+        {serverError && <p className="error">{serverError}</p>}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ'}
+        </button>
       </form>
     </main>
   );
