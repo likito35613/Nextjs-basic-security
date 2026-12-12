@@ -1,0 +1,14 @@
+{
+  "common": {
+    "appName": "Secure Next.js Demo",
+    "language": "Language"
+  },
+  "login": {
+    "title": "Sign in",
+    "hint": "Try somchai / Passw0rd!123",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Checking…"
+  }
+}
