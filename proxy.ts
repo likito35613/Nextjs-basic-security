@@ -95,7 +95,15 @@ export async function proxy(req: NextRequest) {
     res.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   }
 
-  // TODO (Lab 6): แจก CSRF token ตรงนี้
+  // 4) แจก CSRF token ให้ผู้ที่ยังไม่มี   [Lab 6]
+  if (!req.cookies.get('CSRF_TOKEN')) {
+    res.cookies.set('CSRF_TOKEN', crypto.randomUUID(), {
+      httpOnly: false,                                  // ★ โดยเจตนา — JavaScript ของเราต้องอ่านไปแนบ header
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/',
+    });
+  }
 
   return res;
 }
