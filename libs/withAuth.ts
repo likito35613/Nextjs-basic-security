@@ -18,12 +18,12 @@ export function withAuth(opts?: { role?: 'admin' | 'user' }) {
     const user = await verifySession(req);            // ถอดบัตรจาก cookie SESSION (ใช้ไม่ได้ = null)
 
     if (!user || user.step !== 'authenticated') {
-      // TODO (Lab 8): บันทึก log ตรงนี้
+      // TODO (Lab 7): บันทึก log ตรงนี้
       return apiError('Unauthorized', { code: 401, status: 401 });   // ไม่มีบัตร / บัตรใช้ไม่ได้
     }
 
     if (opts?.role && user.role !== opts.role) {
-      // TODO (Lab 8): บันทึก log ตรงนี้
+      // TODO (Lab 7): บันทึก log ตรงนี้
       return apiError('Forbidden', { code: 403, status: 403 });      // login แล้ว แต่สิทธิ์ไม่พอ
     }
 
