@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { APP_NAME } from '@/libs/appConfig';
 import { loginSchema, type LoginInput } from '@/libs/schemas';
+import { csrfHeader } from '@/libs/csrfClient';
 
 /** หน้าตาของรายการ field ที่ผิด ที่ withZod ส่งกลับมาใน error.detail */
 type FieldIssue = { field: string; message: string };
@@ -41,7 +42,7 @@ export default function LoginPage() {
     setServerError('');
     const res = await fetch('/api/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...csrfHeader() },
       body: JSON.stringify(values),
     });
     const result = await res.json();

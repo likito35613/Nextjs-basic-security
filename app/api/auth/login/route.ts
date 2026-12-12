@@ -2,16 +2,20 @@
  * POST /api/auth/login — หลัง Lab 5: ใช้โครง apiHandler
  *
  * ★ ทุก endpoint จะหน้าตาแบบนี้: apiHandler( guard…, handler )
- *   ตอนนี้มี guard ตัวเดียวคือ withZod — Lab 6 จะเพิ่ม withRateLimit · withCSRF ไว้ข้างหน้า
+ *   ลำดับ: withRateLimit → withCSRF → withZod → handler (ถูกที่สุดก่อน แพงที่สุดท้ายสุด)
  */
 import { apiHandler } from '@/libs/apiHandler';
 import { apiError, apiSuccess } from '@/libs/apiResponse';
 import { withZod } from '@/libs/withZod';
+import { withRateLimit } from '@/libs/withRateLimit';
+import { withCSRF } from '@/libs/withCSRF';
 import { loginSchema, type LoginInput } from '@/libs/schemas';
 import { verifyPassword } from '@/data/users';
 import { setSessionCookie } from '@/libs/session';
 
 export const POST = apiHandler(
+  withRateLimit({ limit: 5, window: '1 m' }), // login ได้ 5 ครั้ง/นาที/IP
+  withCSRF(),                                 // ต้องแนบ x-csrf-token ให้ตรงกับ cookie
   withZod(loginSchema),                       // ข้อมูลผิดรูป → 422 ไม่ถึง handler เลย
   async (_req, _ctx, shared) => {
     const { username, password } = shared.body as LoginInput;   // ผ่าน withZod แล้ว — ปลอดภัยและมี type
