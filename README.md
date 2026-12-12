@@ -49,10 +49,12 @@ npm run dev
 | `lab-2` | Lab 1 เสร็จ — ตั้งค่าโปรเจค + กัน secret เข้า git | เริ่ม **Lab 2** |
 | `lab-3` | Lab 2 เสร็จ — security headers | เริ่ม **Lab 3** |
 | `lab-4` | Lab 3 เสร็จ — CSP nonce | เริ่ม **Lab 4** บ่ายวันที่ 1 |
-| `lab-5` | Lab 4 เสร็จ — session cookie แบบ JWE | เริ่ม **Lab 5** เช้าวันที่ 2 |
-| `lab-8` | Lab 5–7 เสร็จ — API · guard · injection | เริ่ม **Lab 8** บ่ายวันที่ 2 |
+| `lab-5` | Lab 4 เสร็จ — session cookie แบบ JWE | จบวันที่ 1 |
+| `lab-5-files` | `lab-5` + ไฟล์สำเร็จรูปของ Lab 5 (apiHandler · apiResponse · withZod · schemas · หน้า login แบบ React Hook Form) | เริ่ม **Lab 5** เช้าวันที่ 2 |
+| `lab-6` | Lab 5 เสร็จ + ไฟล์สำเร็จรูปของ Lab 6 (withAuth · withCSRF · withRateLimit · apiClient) | เริ่ม **Lab 6** |
+| `lab-7` | Lab 6 เสร็จ + ไฟล์สำเร็จรูปของ Lab 7 (logger · logCategory · logCategoryStream) | เริ่ม **Lab 7** บ่ายวันที่ 2 |
+| `lab-8` | Lab 7 เสร็จ + ไฟล์สำเร็จรูปของ Lab 8 (next-intl · messages · ปุ่มสลับภาษา) | เริ่ม **Lab 8** |
 | `final` | ครบทุก Lab | ใช้ดูเฉลย |
-| `challenge/audit` | `final` ที่ถูกฝังช่องโหว่ไว้ 9 จุด | Capstone |
 
 ชื่อ branch `lab-N` = **"โค้ดที่พร้อมให้เริ่มทำ Lab N"** (Lab ก่อนหน้าทำเสร็จให้แล้ว)
 
