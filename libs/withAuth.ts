@@ -11,6 +11,8 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { apiError } from './apiResponse';
+import { logger } from './logger';
+import { logCtx } from './logCtx';
 import { verifySession } from './session';
 
 export function withAuth(opts?: { role?: 'admin' | 'user' }) {
@@ -18,12 +20,12 @@ export function withAuth(opts?: { role?: 'admin' | 'user' }) {
     const user = await verifySession(req);            // ถอดบัตรจาก cookie SESSION (ใช้ไม่ได้ = null)
 
     if (!user || user.step !== 'authenticated') {
-      // TODO (Lab 7): บันทึก log ตรงนี้
+      logger.warn({ ...logCtx(req) }, 'security: unauthorized - no valid session');
       return apiError('Unauthorized', { code: 401, status: 401 });   // ไม่มีบัตร / บัตรใช้ไม่ได้
     }
 
     if (opts?.role && user.role !== opts.role) {
-      // TODO (Lab 7): บันทึก log ตรงนี้
+      logger.warn({ ...logCtx(req, { username: user.username }), role: user.role, requiredRole: opts.role }, 'security: forbidden - insufficient role');
       return apiError('Forbidden', { code: 403, status: 403 });      // login แล้ว แต่สิทธิ์ไม่พอ
     }
 
