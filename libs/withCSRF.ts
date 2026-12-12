@@ -13,6 +13,8 @@
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { apiError } from './apiResponse';
+import { logger } from './logger';
+import { logCtx } from './logCtx';
 
 const MUTATING_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
@@ -32,7 +34,7 @@ export function withCSRF() {
     const header = req.headers.get('x-csrf-token');
 
     if (!cookie || !header || !safeEqual(cookie, header)) {
-      // TODO (Lab 7): บันทึก log ตรงนี้
+      logger.warn({ ...logCtx(req), hasCookie: !!cookie, hasHeader: !!header }, 'security: csrf token mismatch');
       return apiError('Invalid CSRF Token', { code: 403, status: 403 });
     }
     return null;

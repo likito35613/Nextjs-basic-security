@@ -1,5 +1,8 @@
 /**
- * libs/logCtx.ts — ข้อมูลของ request (IP · user agent · path)  [ใช้ตั้งแต่ Lab 6 · อธิบายเต็มใน Lab 7]
+ * libs/logCtx.ts — บริบทมาตรฐานที่ทุก log ต้องมี: ใคร (IP · user agent) ทำอะไร (method · path)  [Lab 7]
+ *
+ * ใช้:  logger.info({ ...logCtx(req, { username }) }, 'login: success')
+ *       extra (อาร์กิวเมนต์ที่ 2) = ข้อมูลเพิ่มของเหตุการณ์นั้น
  * OWASP A09:2025 Security Logging and Alerting Failures
  * บริบทมาตรฐานที่ทุก log ของ request ต้องมี: ใครยิงมา จากที่ไหน ด้วยอะไร
  */
