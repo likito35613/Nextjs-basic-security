@@ -41,10 +41,10 @@ export function apiHandler(...chain: ApiMiddleware[]) {
       /**
        * ตัวจับ error กลาง — จับได้เฉพาะ exception ที่โยนออกมาเท่านั้น
        * ⚠️ business error ที่คืน apiError(...) แบบ HTTP 200 จะ **ไม่** มาถึงตรงนี้
-       *    → เรื่องการ log จุดล้มเหลวเหล่านี้ จะทำกันใน Lab 8
+       *    → เรื่องการ log จุดล้มเหลวเหล่านี้ จะทำกันใน Lab 7
        */
-      // TODO (Lab 8): ตอนนี้ยังเป็น console.error ธรรมดา — ยังค้นย้อนหลังไม่ได้ ไม่มี ip/ua
-      //                Lab 8 จะเปลี่ยนเป็น structured logging (pino) ที่ redact ความลับให้ด้วย
+      // TODO (Lab 7): ตอนนี้ยังเป็น console.error ธรรมดา — ยังค้นย้อนหลังไม่ได้ ไม่มี ip/ua
+      //                Lab 7 จะเปลี่ยนเป็น structured logging (pino) ที่ redact ความลับให้ด้วย
       console.error('api error:', err instanceof Error ? err.message : err);
       // ห้ามส่ง stack/ข้อความ error จริงกลับไปหา client (CWE-209 information exposure)
       return apiError('Internal Server Error', { code: 500, status: 500 });

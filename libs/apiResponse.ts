@@ -3,7 +3,7 @@
  * OWASP A10:2025 Mishandling of Exceptional Conditions
  *
  * แยก 2 อย่างออกจากกันให้ชัด:
- *   business error  = ระบบทำงานปกติ แต่ผลลัพธ์ไม่สำเร็จ (รหัสผ่านผิด, OTP ไม่ตรง)
+ *   business error  = ระบบทำงานปกติ แต่ผลลัพธ์ไม่สำเร็จ (รหัสผ่านผิด, บัญชีถูกระงับ)
  *                     → HTTP 200 + ok:false   (client แสดงข้อความให้ผู้ใช้)
  *   transport error = request ใช้ไม่ได้ตั้งแต่แรก (ไม่ได้ login, CSRF ผิด, ยิงถี่)
  *                     → HTTP 401/403/422/429/500
