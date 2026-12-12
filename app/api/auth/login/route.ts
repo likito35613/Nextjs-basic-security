@@ -18,7 +18,7 @@ export const POST = apiHandler(
 
     const user = await verifyPassword(username, password);
     if (!user) {
-      // TODO (Lab 8): บันทึก log ตรงนี้
+      // TODO (Lab 7): บันทึก log ตรงนี้
       // business error → HTTP 200 + ok:false · ข้อความเดียวกันทั้ง "ไม่มีผู้ใช้" และ "รหัสผ่านผิด"
       return apiError('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', { code: 4001 });
     }

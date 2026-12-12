@@ -1,5 +1,5 @@
 /**
- * libs/logCtx.ts — ข้อมูลของ request (IP · user agent · path)  [ใช้ตั้งแต่ Lab 6 · อธิบายเต็มใน Lab 8]
+ * libs/logCtx.ts — ข้อมูลของ request (IP · user agent · path)  [ใช้ตั้งแต่ Lab 6 · อธิบายเต็มใน Lab 7]
  * OWASP A09:2025 Security Logging and Alerting Failures
  * บริบทมาตรฐานที่ทุก log ของ request ต้องมี: ใครยิงมา จากที่ไหน ด้วยอะไร
  */

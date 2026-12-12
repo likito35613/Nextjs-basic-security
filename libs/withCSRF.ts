@@ -32,7 +32,7 @@ export function withCSRF() {
     const header = req.headers.get('x-csrf-token');
 
     if (!cookie || !header || !safeEqual(cookie, header)) {
-      // TODO (Lab 8): บันทึก log ตรงนี้
+      // TODO (Lab 7): บันทึก log ตรงนี้
       return apiError('Invalid CSRF Token', { code: 403, status: 403 });
     }
     return null;

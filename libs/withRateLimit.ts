@@ -43,7 +43,7 @@ export function withRateLimit(opts: { limit: number; window: string }) {
     bucket.count += 1;
     if (bucket.count > opts.limit) {
       const retryAfter = Math.ceil((bucket.resetAt - now) / 1000);
-      // TODO (Lab 8): บันทึก log ตรงนี้
+      // TODO (Lab 7): บันทึก log ตรงนี้
       const res = apiError('Too Many Requests', { code: 429, status: 429 });
       res.headers.set('Retry-After', String(retryAfter));
       return res;
